@@ -1,0 +1,163 @@
+/* Enhanced Billing & Inventory Management System Styles */
+
+:root {
+    --primary-color: #667eea;
+    --primary-dark: #5a6fd8;
+    --secondary-color: #764ba2;
+    --success-color: #27ae60;
+    --danger-color: #e74c3c;
+    --warning-color: #f39c12;
+    --info-color: #3498db;
+    --light-color: #f8f9fa;
+    --dark-color: #2c3e50;
+    --border-color: #e1e5e9;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --text-color: #2c3e50;
+    --text-muted: #6c757d;
+}
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5);
+}
+.modal-content {
+  background: white;
+  margin: 5% auto;
+  padding: 20px;
+  border-radius: 8px;
+  max-width: 700px;
+}
+.close {
+  float: right;
+  font-size: 24px;
+  cursor: pointer;
+}
+.no-print { display: none !important; }
+
+/* Custom Animations */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Enhanced Button Styles */
+.btn-gradient {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border: none;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 4px 15px var(--shadow-color);
+    transition: all 0.3s ease;
+}
+
+.btn-gradient:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px var(--shadow-color);
+}
+
+/* Enhanced Card Styles */
+.card-enhanced {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 10px 30px var(--shadow-color);
+    transition: all 0.3s ease;
+}
+.card-enhanced:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px var(--shadow-color);
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid var(--border-color);
+    border-radius: 50%;
+    border-top-color: var(--primary-color);
+    animation: spin 1s ease-in-out infinite;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Enhanced Table Styles */
+.table-enhanced {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px var(--shadow-color);
+}
+.table-enhanced th {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.table-enhanced tbody tr:hover {
+    background: var(--light-color);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.status-badge.draft { background: #ffeaa7; color: #d63031; }
+.status-badge.sent  { background: #81ecec; color: #00b894; }
+.status-badge.paid  { background: #55a3ff; color: #0984e3; }
+
+/* Enhanced Form Controls */
+.form-control-enhanced {
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    padding: 15px;
+    background: white;
+    transition: all 0.3s ease;
+}
+.form-control-enhanced:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    background: #fafbfc;
+}
+
+/* Notification Toast */
+.toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    border-radius: 10px;
+    padding: 15px 20px;
+    box-shadow: 0 10px 30px var(--shadow-color);
+    border-left: 4px solid var(--success-color);
+    animation: slideIn 0.3s ease;
+    z-index: 2000;
+}
+.toast.error   { border-left-color: var(--danger-color); }
+.toast.warning { border-left-color: var(--warning-color); }
+
+/* Responsive & Print Styles */
+@media (max-width: 768px) {
+    .btn-gradient { width: 100%; }
+    .card-enhanced { padding: 15px; margin-bottom: 15px; }
+}
+@media print {
+    .no-print { display: none !important; }
+    .card-enhanced, .section { box-shadow: none !important; }
+}
