@@ -1,4 +1,4 @@
-// Advanced Billing & Inventory Management System JavaScript
+
 
 // Enhanced Application State Management
 class InventoryManager {
