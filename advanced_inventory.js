@@ -30,24 +30,7 @@ class InventoryManager {
     }
 
     // Load sample products and customers if none exist
-    loadSampleData() {
-        if (this.products.length === 0) {
-            this.products = [
-                { id: 1, name: "Laptop Computer", description: "High-performance business laptop", price: 1299.99, stock: 25, category: "Electronics", sku: "LAP001", supplier: "Tech Supplies Inc", minStock: 5, createdAt: new Date().toISOString() },
-                { id: 2, name: "Office Chair", description: "Ergonomic office chair", price: 299.99, stock: 8, category: "Furniture", sku: "CHR001", supplier: "Office Furniture Co", minStock: 3, createdAt: new Date().toISOString() },
-                { id: 3, name: "Smartphone", description: "Latest model smartphone", price: 799.99, stock: 15, category: "Electronics", sku: "PHN001", supplier: "Mobile Devices Ltd", minStock: 5, createdAt: new Date().toISOString() },
-                { id: 4, name: "Wireless Mouse", description: "Ergonomic wireless mouse", price: 49.99, stock: 50, category: "Accessories", sku: "MOU001", supplier: "Tech Accessories", minStock: 10, createdAt: new Date().toISOString() }
-            ];
-            this.saveProducts();
-        }
-        if (this.customers.length === 0) {
-            this.customers = [
-                { id: 1, name: "John Smith", email: "john.smith@email.com", phone: "+1 (555) 123-4567", address: "123 Main St, Anytown", company: "Smith Enterprises", taxId: "123-45-6789", creditLimit: 5000, createdAt: new Date().toISOString() },
-                { id: 2, name: "Jane Doe", email: "jane.doe@email.com", phone: "+1 (555) 987-6543", address: "456 Oak Ave, Business City", company: "Doe Industries", taxId: "987-65-4321", creditLimit: 7500, createdAt: new Date().toISOString() }
-            ];
-            this.saveCustomers();
-        }
-    }
+    
 
     // ---------- PRODUCT MANAGEMENT ----------
     addProduct(data) {
