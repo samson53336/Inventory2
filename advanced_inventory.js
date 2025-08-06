@@ -1,8 +1,7 @@
-
-
 // Enhanced Application State Management
 class InventoryManager {
     constructor() {
+        // Load data from localStorage if present, else use empty arrays
         this.products = JSON.parse(localStorage.getItem('products')) || [];
         this.customers = JSON.parse(localStorage.getItem('customers')) || [];
         this.invoices = JSON.parse(localStorage.getItem('invoices')) || [];
@@ -13,7 +12,7 @@ class InventoryManager {
 
     getDefaultSettings() {
         return {
-            companyName: "Zoya Gems And jeweller",
+            companyName: "Zoya Gems And Jeweller",
             companyAddress: "4 1 main road, Vijaya Bharathi School Rd, Bhuvaneshwari Nagar,Bengaluru, Karnataka 560032",
             companyPhone: "+91 76195 75214",
             companyEmail: "zoyagemsandjeweller@gmail.com",
@@ -50,15 +49,22 @@ class InventoryManager {
         }
     }
 
-    // Product management methods
+    // ---------- PRODUCT MANAGEMENT ----------
     addProduct(data) {
-        if (this.products.some(p => p.sku === data.sku)) throw new Error("SKU exists");
-        const product = { id: Date.now(), ...data, minStock: data.minStock || this.settings.lowStockThreshold, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        if (this.products.some(p => p.sku === data.sku)) throw new Error("SKU already exists.");
+        const product = {
+            id: Date.now(),
+            ...data,
+            minStock: typeof data.minStock === "number" ? data.minStock : this.settings.lowStockThreshold,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
         this.products.push(product);
         this.saveProducts();
         this.updateUI();
         return product;
     }
+
     updateProduct(id, data) {
         const idx = this.products.findIndex(p => p.id === id);
         if (idx < 0) throw new Error("Not found");
@@ -67,37 +73,57 @@ class InventoryManager {
         this.updateUI();
         return this.products[idx];
     }
+
     deleteProduct(id) {
         this.products = this.products.filter(p => p.id !== id);
         this.saveProducts();
         this.updateUI();
     }
 
-    // Customer management
+    // ---------- CUSTOMER MANAGEMENT ----------
     addCustomer(data) {
-        if (this.customers.some(c => c.email === data.email)) throw new Error("Email exists");
-        const customer = { id: Date.now(), ...data, creditLimit: data.creditLimit || 1000, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        if (this.customers.some(c => c.email === data.email)) throw new Error("Email already exists.");
+        const customer = {
+            id: Date.now(),
+            ...data,
+            creditLimit: typeof data.creditLimit === "number" ? data.creditLimit : 1000,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
         this.customers.push(customer);
         this.saveCustomers();
         this.updateUI();
         return customer;
     }
 
-    // Invoice creation
+    // ---------- INVOICES ----------
     createInvoice(customerId, items) {
         const cust = this.customers.find(c => c.id === customerId);
         if (!cust) throw new Error("Customer not found");
         for (let it of items) {
             const prod = this.products.find(p => p.id === it.productId);
-            if (!prod || prod.stock < it.quantity) throw new Error(`Insufficient stock for ${prod?.name}`);
+            if (!prod || prod.stock < it.quantity) throw new Error(`Insufficient stock for ${prod?.name || 'unknown product'}`);
         }
         const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
         const tax = subtotal * this.settings.taxRate;
         const total = subtotal + tax;
-        const invNum = `${this.settings.invoicePrefix}-${String(this.invoices.length+1).padStart(4,"0")}`;
-        const invoice = { id: Date.now(), invoiceNumber: invNum, customerId, customerName: cust.name, items, subtotal, tax, total, status: "draft", dueDate: new Date(Date.now()+30*86400000).toISOString(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+        const invNum = `${this.settings.invoicePrefix}-${String(this.invoices.length + 1).padStart(4, "0")}`;
+        const invoice = {
+            id: Date.now(),
+            invoiceNumber: invNum,
+            customerId,
+            customerName: cust.name,
+            items,
+            subtotal,
+            tax,
+            total,
+            status: "draft",
+            dueDate: new Date(Date.now() + 30 * 86400000).toISOString(),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
         items.forEach(i => {
-            const prod = this.products.find(p => p.id===i.productId);
+            const prod = this.products.find(p => p.id === i.productId);
             prod.stock -= i.quantity;
             prod.updatedAt = new Date().toISOString();
         });
@@ -107,74 +133,86 @@ class InventoryManager {
         return invoice;
     }
 
-    // Reporting
+    // ---------- REPORTING ----------
     getSalesReport(start, end) {
-        const s=new Date(start), e=new Date(end);
-        const invs=this.invoices.filter(i=>new Date(i.createdAt)>=s && new Date(i.createdAt)<=e);
-        const totalSales=invs.reduce((s,i)=>s+i.total,0);
-        return { totalSales, totalInvoices: invs.length, averageOrderValue: invs.length? totalSales/invs.length: 0, invoices: invs };
+        const s = new Date(start), e = new Date(end);
+        const invs = this.invoices.filter(i => new Date(i.createdAt) >= s && new Date(i.createdAt) <= e);
+        const totalSales = invs.reduce((s, i) => s + i.total, 0);
+        return {
+            totalSales,
+            totalInvoices: invs.length,
+            averageOrderValue: invs.length ? totalSales / invs.length : 0,
+            invoices: invs
+        };
     }
+
     getInventoryReport() {
-        const totalValue = this.products.reduce((s,p)=>s+p.price*p.stock,0);
-        const lowStock = this.products.filter(p=>p.stock<=p.minStock);
-        return { totalProducts: this.products.length, totalValue, lowStockCount: lowStock.length, lowStockItems: lowStock };
+        const totalValue = this.products.reduce((s, p) => s + p.price * p.stock, 0);
+        const lowStock = this.products.filter(p => p.stock <= p.minStock);
+        return {
+            totalProducts: this.products.length,
+            totalValue,
+            lowStockCount: lowStock.length,
+            lowStockItems: lowStock
+        };
     }
-    getTopSellingProducts(limit=5) {
-        const sales={};
-        this.invoices.forEach(inv=>inv.items.forEach(it=>{
-            if (!sales[it.productId]) sales[it.productId]={ productId:it.productId, productName: it.productName, totalQty:0, totalRev:0 };
-            sales[it.productId].totalQty+=it.quantity;
-            sales[it.productId].totalRev+=it.price*it.quantity;
+
+    getTopSellingProducts(limit = 5) {
+        const sales = {};
+        this.invoices.forEach(inv => inv.items.forEach(it => {
+            if (!sales[it.productId]) sales[it.productId] = { productId: it.productId, productName: it.productName, totalQty: 0, totalRev: 0 };
+            sales[it.productId].totalQty += it.quantity;
+            sales[it.productId].totalRev += it.price * it.quantity;
         }));
-        return Object.values(sales).sort((a,b)=>b.totalQty-a.totalQty).slice(0,limit);
+        return Object.values(sales).sort((a, b) => b.totalQty - a.totalQty).slice(0, limit);
     }
 
-    // Persistence
+    // ---------- PERSISTENCE ----------
     saveProducts() { localStorage.setItem("products", JSON.stringify(this.products)); }
-    saveCustomers(){ localStorage.setItem("customers", JSON.stringify(this.customers)); }
+    saveCustomers() { localStorage.setItem("customers", JSON.stringify(this.customers)); }
     saveInvoices() { localStorage.setItem("invoices", JSON.stringify(this.invoices)); }
-    saveSettings(){ localStorage.setItem("settings", JSON.stringify(this.settings)); }
-    saveAll(){ this.saveProducts(); this.saveCustomers(); this.saveInvoices(); this.saveSettings(); }
+    saveSettings() { localStorage.setItem("settings", JSON.stringify(this.settings)); }
+    saveAll() { this.saveProducts(); this.saveCustomers(); this.saveInvoices(); this.saveSettings(); }
 
-    // UI Updates (placeholders)
-    updateUI() { this.updateDashboard(); /* and other UI updates */ }
-    updateDashboard(){ /* update dashboard numbers */ }
-    bindEvents(){ /* bind DOM event listeners */ }
+    // ---------- UI Placeholders ----------
+    updateUI() { this.updateDashboard(); /* Add additional UI refreshing here */ }
+    updateDashboard() { /* Update dashboard metrics here */ }
+    bindEvents() { /* Bind your DOM UI events here */ }
 }
 
-// Utility functions
+// -------- Utility Functions --------
 class Utils {
-    static formatCurrency(amount) { return `$${amount.toFixed(2)}`; }
-    static showNotification(msg, type="success") {
-        const div=document.createElement("div");
-        div.className=`toast ${type}`;
-        div.textContent=msg;
+    static formatCurrency(amount) { return `₹${amount.toFixed(2)}`; }
+    static showNotification(msg, type = "success") {
+        const div = document.createElement("div");
+        div.className = `toast ${type}`;
+        div.textContent = msg;
         document.body.append(div);
-        setTimeout(()=>div.remove(),3000);
+        setTimeout(() => div.remove(), 3000);
     }
-    static exportToCSV(data,filename="export.csv"){
-        if(!data.length)return;
-        const headers=Object.keys(data[0]).join(",");
-        const rows=data.map(r=>headers.split(",").map(h=>r[h]).join(",")).join("\\n");
-        const blob=new Blob([headers+"\\n"+rows],{type:"text/csv"});
-        const link=document.createElement("a");
-        link.href=URL.createObjectURL(blob);
-        link.download=filename;
+    static exportToCSV(data, filename = "export.csv") {
+        if (!data.length) return;
+        const headers = Object.keys(data[0]).join(",");
+        const rows = data.map(r => headers.split(",").map(h => r[h]).join(",")).join("\n");
+        const blob = new Blob([headers + "\n" + rows], { type: "text/csv" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
         link.click();
     }
 }
 
-// Form validation
+// -------- Form Validation --------
 class FormValidator {
-    static validateEmail(e){ return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e); }
-    static validatePhone(p){ return /^[0-9+() \-]{7,15}$/.test(p); }
-    static validateSKU(s){ return /^[A-Z]{3}[0-9]{3}$/.test(s); }
+    static validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+    static validatePhone(p) { return /^[0-9+() \-]{7,15}$/.test(p); }
+    static validateSKU(s) { return /^[A-Z]{3}[0-9]{3}$/.test(s); }
 }
 
-// Initialize app
-document.addEventListener("DOMContentLoaded",()=>{
+// -------- App Initialization --------
+document.addEventListener("DOMContentLoaded", () => {
     window.inventoryApp = new InventoryManager();
     console.log("Inventory app initialized");
 });
-localStorage.setItem("products", JSON.stringify(this.products));
-let products = window.inventoryApp.products;
+
+// ----------- END OF FILE -----------
