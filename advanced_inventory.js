@@ -176,3 +176,5 @@ document.addEventListener("DOMContentLoaded",()=>{
     window.inventoryApp = new InventoryManager();
     console.log("Inventory app initialized");
 });
+localStorage.setItem("products", JSON.stringify(this.products));
+let products = window.inventoryApp.products;
